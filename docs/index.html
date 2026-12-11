@@ -108,6 +108,8 @@ ul.plain .mono{color:var(--faint);font-size:12px;margin-right:10px}
 details{border-bottom:1px solid var(--line);padding:14px 0}
 summary{cursor:pointer;font-weight:500;font-size:14.5px}
 details p{color:var(--muted);margin-top:8px;font-size:14px;max-width:760px}
+[data-page][hidden]{display:none}
+nav .links a.active{color:var(--text)}
 footer{padding:40px 0 56px;color:var(--faint);font-size:13px}
 footer .wrap{display:flex;gap:24px;flex-wrap:wrap}
 footer a{color:var(--muted)}
@@ -124,17 +126,17 @@ footer a{color:var(--muted)}
 </head>
 <body>
 <nav><div class="wrap">
-  <span class="logo">ifs<b>-</b>doctor</span>
+  <a class="logo" href="#/">ifs<b>-</b>doctor</a>
   <div class="links">
-    <a href="#checker">Checker</a><a href="#how">How it works</a>
-    <a href="#commands">Commands</a><a href="#rules">Rules</a>
-    <a href="#limits">Limits</a><a href="#roadmap">Roadmap</a>
-    <a href="#faq">FAQ</a>
+    <a href="#/app" data-nav="app">Checker</a><a href="#/how" data-nav="how">How it works</a>
+    <a href="#/docs" data-nav="docs">Docs</a>
+    <a href="#/roadmap" data-nav="roadmap">Roadmap</a>
+    <a href="#/faq" data-nav="faq">FAQ</a>
     <a href="https://github.com/dogsme/ifs-doctor">GitHub</a>
   </div>
 </div></nav>
 
-<header><div class="wrap">
+<header data-page="home"><div class="wrap">
   <div class="eyebrow">Host tool for <b>QNX 8.0</b> &middot; Developer Tooling &amp; Host Tools</div>
   <h1>Your QNX image boots to a silent hang. The mistake was in the buildfile.</h1>
   <p class="sub">ifs-doctor checks mkifs buildfiles and QNX ELF binaries on the
@@ -142,7 +144,7 @@ footer a{color:var(--muted)}
   place, a startup script calling a program that is not in the image, a Linux
   binary copied into a QNX image. Each finding names the boot failure it prevents.</p>
   <div class="cta">
-    <a class="btn primary" href="#checker">Check a buildfile</a>
+    <a class="btn primary" href="#/app">Check a buildfile</a>
     <a class="btn" href="https://github.com/dogsme/ifs-doctor">Source on GitHub</a>
   </div>
   <div><span class="install"><span class="p">$</span> pip install git+https://github.com/dogsme/ifs-doctor
@@ -155,7 +157,21 @@ footer a{color:var(--muted)}
   </div>
 </div></header>
 
-<section id="checker"><div class="wrap">
+<section data-page="home"><div class="wrap">
+  <h2>Start here</h2>
+  <div class="grid3">
+    <div class="card"><div class="step">checker</div><h3 style="margin-top:8px">Check a buildfile</h3>
+      <p>Paste an mkifs buildfile or load a sample. Core rules run in the browser, nothing leaves the page.</p>
+      <p style="margin-top:14px"><a class="btn primary" href="#/app">Launch checker</a></p></div>
+    <div class="card"><div class="step">how it works</div><h3 style="margin-top:8px">Parse, check, inspect</h3>
+      <p>Real mkifs grammar, boot semantics instead of style, and ELF binaries verified as QNX, not just same-arch.</p>
+      <p style="margin-top:14px"><a class="btn" href="#/how">How it works</a></p></div>
+    <div class="card"><div class="step">docs</div><h3 style="margin-top:8px">Commands and rules</h3>
+      <p>check, elf, scaffold, explain. All 20 rules with severity set by consequence, and what the tool does not prove.</p>
+      <p style="margin-top:14px"><a class="btn" href="#/docs">Read the docs</a></p></div>
+  </div>
+</div></section>
+<section id="checker" data-page="app"><div class="wrap">
   <h2>Checker</h2>
   <p class="lede">Paste a buildfile, or load a sample. The browser runs the core
   rules; the CLI runs all 20 plus ELF inspection and SDP host-file resolution.
@@ -182,7 +198,7 @@ footer a{color:var(--muted)}
   exits 1 on any error.</p>
 </div></section>
 
-<section id="how"><div class="wrap">
+<section id="how" data-page="how"><div class="wrap">
   <h2>How it works</h2>
   <div class="grid3">
     <div class="card"><div class="step">01 / parse</div>
@@ -207,7 +223,7 @@ footer a{color:var(--muted)}
   </div>
 </div></section>
 
-<section id="commands"><div class="wrap">
+<section id="commands" data-page="docs"><div class="wrap">
   <h2>Commands</h2>
   <p class="lede">Three commands. Parameters shown are the ones that change behaviour.</p>
   <table>
@@ -229,7 +245,7 @@ footer a{color:var(--muted)}
   </table>
 </div></section>
 
-<section id="rules"><div class="wrap">
+<section id="rules" data-page="docs"><div class="wrap">
   <h2>Rules</h2>
   <p class="lede">Severity is set by consequence: an error means mkifs fails or
   the image does not boot into a usable system. Click a row for detail.</p>
@@ -259,7 +275,7 @@ footer a{color:var(--muted)}
   <div class="detail" id="rule-detail" hidden style="border:1px solid var(--line);border-radius:8px;margin-top:16px"></div>
 </div></section>
 
-<section id="limits"><div class="wrap">
+<section id="limits" data-page="docs"><div class="wrap">
   <h2>What it does not prove</h2>
   <div class="two">
     <div><h3>Checked on the host</h3>
@@ -280,7 +296,7 @@ footer a{color:var(--muted)}
   adds host-file resolution, and the scaffold builds and boots under QEMU.</p>
 </div></section>
 
-<section id="roadmap"><div class="wrap">
+<section id="roadmap" data-page="roadmap"><div class="wrap">
   <h2>Roadmap</h2>
   <ul class="plain">
     <li><span class="mono">0.1</span><b>Now.</b> 20 buildfile rules, ELF inspector, scaffold for x86_64 and aarch64le, browser checker.</li>
@@ -290,7 +306,7 @@ footer a{color:var(--muted)}
   </ul>
 </div></section>
 
-<section id="faq"><div class="wrap">
+<section id="faq" data-page="faq"><div class="wrap">
   <h2>FAQ</h2>
   <details><summary>Do I need the QNX SDP to use it?</summary>
     <p>No. Checking a buildfile and inspecting ELFs run anywhere Python 3.9+
@@ -525,6 +541,34 @@ document.querySelectorAll("#rules-table tr[data-rule]").forEach(tr =>
       '<span class="sev '+r.sev+'">'+r.sev+'</span> <b>'+r.title+'</b><p>'+r.body+'</p>';
   }));
 srcEl.value = BROKEN; run();
+// Hash router: each section is its own page. Deep links and the back
+// button work; unknown routes fall back to the landing page.
+const PAGES = {
+  "": "home", "/": "home", "/app": "app", "/checker": "app",
+  "/how": "how", "/docs": "docs", "/commands": "docs", "/rules": "docs",
+  "/limits": "docs", "/roadmap": "roadmap", "/faq": "faq"
+};
+const TITLES = {
+  home: "ifs-doctor — preflight checks for QNX 8.0 mkifs images",
+  app: "Checker — ifs-doctor",
+  how: "How it works — ifs-doctor",
+  docs: "Docs — ifs-doctor",
+  roadmap: "Roadmap — ifs-doctor",
+  faq: "FAQ — ifs-doctor"
+};
+function route(){
+  const path = location.hash.replace(/^#/, "");
+  const page = PAGES[path] || "home";
+  document.querySelectorAll("[data-page]").forEach(el =>
+    el.hidden = el.dataset.page !== page);
+  document.querySelectorAll("[data-nav]").forEach(a =>
+    a.classList.toggle("active", a.dataset.nav === page));
+  document.title = TITLES[page];
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+
 </script>
 </body>
 </html>
