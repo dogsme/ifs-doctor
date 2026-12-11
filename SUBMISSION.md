@@ -45,7 +45,7 @@ QEMU run script, for x86_64 or aarch64le.
 
 There is a browser checker on the project page for trying it without
 installing anything. The CLI is Python standard library only, exits 1
-on any error, and emits JSON for CI. 17 unit tests run on every push.
+on any error, and emits JSON for CI. 17 unit tests cover the parser, rules, ELF inspector, scaffold and CLI.
 
 Evidence of QNX use, for reviewers: ifs_doctor/buildfile.py (mkifs
 grammar), ifs_doctor/checks.py (20 QNX 8.0 boot-semantics rules,
