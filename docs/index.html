@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ifs-doctor — preflight checks for QNX 8.0 mkifs images</title>
+<meta name="description" content="Host tool that checks QNX 8.0 mkifs buildfiles and QNX ELF binaries for the mistakes that make an image fail in mkifs or boot to a silent hang.">
+<style>
+:root{
+  --bg:#0e1113; --surface:#15191c; --surface2:#1a1f23; --line:#262c31;
+  --text:#e9ebec; --muted:#9aa3a9; --faint:#6b747b;
+  --accent:#d64541; --ok:#4caf7d; --warn:#d9a441; --err:#e05a52;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--text);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10}
+nav .wrap{display:flex;align-items:center;gap:28px;height:56px}
+.logo{font-family:var(--mono);font-weight:600;font-size:15px;letter-spacing:-.01em}
+.logo b{color:var(--accent);font-weight:600}
+nav .links{display:flex;gap:22px;margin-left:auto;font-size:13.5px;color:var(--muted)}
+nav .links a{color:var(--muted)}
+nav .links a:hover{color:var(--text);text-decoration:none}
+.btn{display:inline-block;padding:9px 16px;border:1px solid var(--line);
+  border-radius:6px;font-size:13.5px;font-weight:500;background:var(--surface)}
+.btn:hover{border-color:var(--faint);text-decoration:none}
+.btn.primary{background:var(--text);color:#111;border-color:var(--text)}
+.btn.primary:hover{background:#fff}
+header{padding:72px 0 48px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:16px}
+.eyebrow b{color:var(--accent);font-weight:500}
+h1{font-size:40px;line-height:1.12;font-weight:600;letter-spacing:-.02em;max-width:760px}
+.sub{color:var(--muted);font-size:16.5px;max-width:680px;margin-top:18px}
+.cta{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.install{margin-top:20px;font-family:var(--mono);font-size:13px;color:var(--muted);
+  background:var(--surface);border:1px solid var(--line);border-radius:6px;
+  padding:10px 14px;display:inline-block}
+.install .p{color:var(--faint)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);
+  border-radius:8px;margin-top:44px;overflow:hidden}
+.stat{padding:18px 20px;background:var(--surface);border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .n{font-family:var(--mono);font-size:24px;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--muted);font-size:12.5px;margin-top:2px}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+h2{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.lede{color:var(--muted);max-width:700px;margin-top:10px}
+h3{font-size:15px;font-weight:600}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px}
+.card .step{font-family:var(--mono);font-size:12px;color:var(--accent)}
+.card p{color:var(--muted);font-size:13.5px;margin-top:8px}
+.card code{font-family:var(--mono);font-size:12.5px;color:var(--text)}
+table{width:100%;border-collapse:collapse;margin-top:24px;font-size:13.5px}
+th{text-align:left;color:var(--faint);font-weight:500;font-size:12px;
+  padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr[data-rule]{cursor:pointer}
+tr[data-rule]:hover td{background:var(--surface)}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.sev{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:4px;
+  border:1px solid var(--line)}
+.sev.error{color:var(--err);border-color:#4a2b29}
+.sev.warning{color:var(--warn);border-color:#4a3d24}
+.sev.ok{color:var(--ok);border-color:#274435}
+/* app */
+.app{margin-top:28px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.app-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;
+  background:var(--surface2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.app-bar .title{font-family:var(--mono);font-size:13px;margin-right:auto}
+.chip{font-family:var(--mono);font-size:12px;padding:5px 10px;border:1px solid var(--line);
+  border-radius:5px;background:transparent;color:var(--muted);cursor:pointer}
+.chip:hover{color:var(--text);border-color:var(--faint)}
+.chip.active{color:var(--text);border-color:var(--faint);background:var(--surface)}
+.app-body{display:grid;grid-template-columns:1fr 1fr;min-height:380px}
+textarea{width:100%;height:100%;min-height:380px;resize:vertical;border:0;outline:0;
+  background:#101315;color:#d6dade;font-family:var(--mono);font-size:12.5px;
+  line-height:1.6;padding:16px;border-right:1px solid var(--line)}
+.results{background:var(--surface);padding:0;overflow:auto;max-height:560px}
+.results table{margin-top:0}
+.empty{padding:40px 24px;color:var(--muted);font-size:13.5px;text-align:center}
+.empty .mono{color:var(--faint);display:block;margin-bottom:8px;font-size:12px}
+.verdict{padding:12px 16px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
+.detail{padding:16px;border-top:1px solid var(--line);background:var(--surface2)}
+.detail p{color:var(--muted);font-size:13.5px;margin-top:8px;max-width:720px}
+.note{color:var(--faint);font-size:12.5px;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:28px}
+ul.plain{list-style:none;padding:0}
+ul.plain li{padding:10px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px}
+ul.plain li b{color:var(--text);font-weight:500}
+ul.plain .mono{color:var(--faint);font-size:12px;margin-right:10px}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:500;font-size:14.5px}
+details p{color:var(--muted);margin-top:8px;font-size:14px;max-width:760px}
+footer{padding:40px 0 56px;color:var(--faint);font-size:13px}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+@media(max-width:820px){
+  h1{font-size:30px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat{border-bottom:1px solid var(--line)}
+  .grid3,.two{grid-template-columns:1fr}
+  .app-body{grid-template-columns:1fr}
+  textarea{border-right:0;border-bottom:1px solid var(--line);min-height:260px}
+  nav .links{display:none}
+}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <span class="logo">ifs<b>-</b>doctor</span>
+  <div class="links">
+    <a href="#checker">Checker</a><a href="#how">How it works</a>
+    <a href="#commands">Commands</a><a href="#rules">Rules</a>
+    <a href="#limits">Limits</a><a href="#roadmap">Roadmap</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://github.com/dogsme/ifs-doctor">GitHub</a>
+  </div>
+</div></nav>
+
+<header><div class="wrap">
+  <div class="eyebrow">Host tool for <b>QNX 8.0</b> &middot; Developer Tooling &amp; Host Tools</div>
+  <h1>Your QNX image boots to a silent hang. The mistake was in the buildfile.</h1>
+  <p class="sub">ifs-doctor checks mkifs buildfiles and QNX ELF binaries on the
+  host, before mkifs and QEMU: missing runtime linker, procnto in the wrong
+  place, a startup script calling a program that is not in the image, a Linux
+  binary copied into a QNX image. Each finding names the boot failure it prevents.</p>
+  <div class="cta">
+    <a class="btn primary" href="#checker">Check a buildfile</a>
+    <a class="btn" href="https://github.com/dogsme/ifs-doctor">Source on GitHub</a>
+  </div>
+  <div><span class="install"><span class="p">$</span> pip install git+https://github.com/dogsme/ifs-doctor
+  &nbsp;<span class="p"># or</span>&nbsp; python3 -m ifs_doctor check image.build</span></div>
+  <div class="stats">
+    <div class="stat"><div class="n">20</div><div class="l">checks, each tied to a named boot failure</div></div>
+    <div class="stat"><div class="n">2</div><div class="l">targets: x86_64 (QEMU) and aarch64le (Raspberry Pi 5)</div></div>
+    <div class="stat"><div class="n">17</div><div class="l">unit tests, run in CI on every push</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">dependencies. Python 3.9+ standard library only</div></div>
+  </div>
+</div></header>
+
+<section id="checker"><div class="wrap">
+  <h2>Checker</h2>
+  <p class="lede">Paste a buildfile, or load a sample. The browser runs the core
+  rules; the CLI runs all 20 plus ELF inspection and SDP host-file resolution.
+  Click any finding or rule for the failure it prevents.</p>
+  <div class="app">
+    <div class="app-bar">
+      <span class="title">image.build</span>
+      <button class="chip" id="sample-broken">Broken sample</button>
+      <button class="chip" id="sample-good">Working sample</button>
+      <button class="chip" id="clear">Clear</button>
+      <button class="btn primary" id="run" style="padding:7px 14px">Run checks</button>
+    </div>
+    <div class="app-body">
+      <textarea id="src" spellcheck="false" aria-label="mkifs buildfile"></textarea>
+      <div class="results" id="results">
+        <div class="empty"><span class="mono">no result yet</span>
+        Load a sample or paste a buildfile, then run the checks.</div>
+      </div>
+    </div>
+    <div class="detail" id="detail" hidden></div>
+  </div>
+  <p class="note">Nothing leaves the browser. The same checks in CI:
+  <span class="mono">ifs-doctor check image.build --sdp ~/qnx800 --json</span>
+  exits 1 on any error.</p>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <div class="grid3">
+    <div class="card"><div class="step">01 / parse</div>
+      <h3 style="margin-top:8px">Real mkifs grammar</h3>
+      <p>Attribute blocks, bootstrap and <code>[+script]</code> inline blocks,
+      <code>type=link</code>, stateful <code>prefix=</code> / <code>search=</code> /
+      <code>perms=</code>, environment prefixes on bootstrap lines. Not a regex
+      over keywords: the parser builds the image's target-path table the way
+      mkifs does.</p></div>
+    <div class="card"><div class="step">02 / check</div>
+      <h3 style="margin-top:8px">Boot semantics, not style</h3>
+      <p>startup first, procnto last, <code>/proc/boot</code> on PATH and
+      LD_LIBRARY_PATH, <code>ldqnx-64.so.2</code> reachable at
+      <code>/usr/lib</code>, libc.so.5 and libgcc_s.so.1 present, every script
+      command actually in the image.</p></div>
+    <div class="card"><div class="step">03 / inspect</div>
+      <h3 style="margin-top:8px">ELF binaries, OS-checked</h3>
+      <p>Same machine type is not enough. The ELF inspector reads PT_INTERP,
+      DT_NEEDED and the <code>QNX_info</code> / <code>QNX_usage</code> sections
+      mkifs preserves, so a Linux x86-64 binary in a QNX image is caught on
+      the host.</p></div>
+  </div>
+</div></section>
+
+<section id="commands"><div class="wrap">
+  <h2>Commands</h2>
+  <p class="lede">Three commands. Parameters shown are the ones that change behaviour.</p>
+  <table>
+    <tr><th>Command</th><th>What it does</th><th>Key parameters</th><th class="num">Exit</th></tr>
+    <tr><td class="mono">check &lt;buildfile&gt;</td>
+      <td>20 rules over the buildfile; optional SDP host-file resolution and ELF checks on included binaries</td>
+      <td class="mono">--sdp ~/qnx800<br>--host-root DIR<br>--allow CMD<br>--json</td>
+      <td class="num">1 on error</td></tr>
+    <tr><td class="mono">elf &lt;file...&gt;</td>
+      <td>Verdict per binary: QNX or not, machine, interpreter, needed libraries, QNX sections</td>
+      <td class="mono">--json</td><td class="num">1 if not QNX</td></tr>
+    <tr><td class="mono">scaffold &lt;dir&gt;</td>
+      <td>QNX pulse-server C app (ChannelCreate / MsgReceivePulse / slog2), qcc Makefile, buildfile that passes its own checker, QEMU run script</td>
+      <td class="mono">--arch x86_64|aarch64le<br>--app NAME</td>
+      <td class="num">0</td></tr>
+    <tr><td class="mono">explain &lt;RULE&gt;</td>
+      <td>Long form of a rule: the boot failure, and the fix</td>
+      <td class="mono">QNX001..QNX020</td><td class="num">0</td></tr>
+  </table>
+</div></section>
+
+<section id="rules"><div class="wrap">
+  <h2>Rules</h2>
+  <p class="lede">Severity is set by consequence: an error means mkifs fails or
+  the image does not boot into a usable system. Click a row for detail.</p>
+  <table id="rules-table">
+    <tr><th>Rule</th><th>Severity</th><th>Check</th></tr>
+    <tr data-rule="QNX001"><td class="mono">QNX001</td><td><span class="sev error">error</span></td><td>No bootstrap block</td></tr>
+<tr data-rule="QNX002"><td class="mono">QNX002</td><td><span class="sev error">error</span></td><td>Bootstrap has no startup-* program</td></tr>
+<tr data-rule="QNX003"><td class="mono">QNX003</td><td><span class="sev error">error</span></td><td>procnto missing or not last in bootstrap</td></tr>
+<tr data-rule="QNX004"><td class="mono">QNX004</td><td><span class="sev warning">warning</span></td><td>PATH does not include /proc/boot</td></tr>
+<tr data-rule="QNX005"><td class="mono">QNX005</td><td><span class="sev warning">warning</span></td><td>LD_LIBRARY_PATH does not include /proc/boot</td></tr>
+<tr data-rule="QNX006"><td class="mono">QNX006</td><td><span class="sev error">error</span></td><td>Runtime linker not reachable at /usr/lib/ldqnx-64.so.2</td></tr>
+<tr data-rule="QNX007"><td class="mono">QNX007</td><td><span class="sev warning">warning</span></td><td>libc.so.5 not in image</td></tr>
+<tr data-rule="QNX008"><td class="mono">QNX008</td><td><span class="sev warning">warning</span></td><td>libgcc_s.so.1 not in image</td></tr>
+<tr data-rule="QNX009"><td class="mono">QNX009</td><td><span class="sev error">error</span></td><td>Startup script runs a program not in the image</td></tr>
+<tr data-rule="QNX010"><td class="mono">QNX010</td><td><span class="sev error">error</span></td><td>Duplicate target path in image</td></tr>
+<tr data-rule="QNX011"><td class="mono">QNX011</td><td><span class="sev error">error</span></td><td>Architecture mismatch</td></tr>
+<tr data-rule="QNX012"><td class="mono">QNX012</td><td><span class="sev warning">warning</span></td><td>Unknown mkifs attribute (typo?)</td></tr>
+<tr data-rule="QNX013"><td class="mono">QNX013</td><td><span class="sev warning">warning</span></td><td>Binary included without execute permission</td></tr>
+<tr data-rule="QNX014"><td class="mono">QNX014</td><td><span class="sev error">error</span></td><td>Host file not found via search paths</td></tr>
+<tr data-rule="QNX015"><td class="mono">QNX015</td><td><span class="sev warning">warning</span></td><td>waitfor on a path nothing creates</td></tr>
+<tr data-rule="QNX016"><td class="mono">QNX016</td><td><span class="sev warning">warning</span></td><td>Console driver without /dev/console link</td></tr>
+<tr data-rule="QNX017"><td class="mono">QNX017</td><td><span class="sev error">error</span></td><td>Included ELF is not a QNX binary</td></tr>
+<tr data-rule="QNX018"><td class="mono">QNX018</td><td><span class="sev warning">warning</span></td><td>No slogger2 in startup script</td></tr>
+<tr data-rule="QNX019"><td class="mono">QNX019</td><td><span class="sev error">error</span></td><td>Parse error</td></tr>
+<tr data-rule="QNX020"><td class="mono">QNX020</td><td><span class="sev error">error</span></td><td>Old QNX linker symlink target</td></tr>
+  </table>
+  <div class="detail" id="rule-detail" hidden style="border:1px solid var(--line);border-radius:8px;margin-top:16px"></div>
+</div></section>
+
+<section id="limits"><div class="wrap">
+  <h2>What it does not prove</h2>
+  <div class="two">
+    <div><h3>Checked on the host</h3>
+      <ul class="plain">
+        <li><b>Buildfile structure</b> against mkifs grammar and QNX 8.0 boot semantics</li>
+        <li><b>Host files</b> resolved against an SDP 8.0 target tree with <span class="mono">--sdp</span>, the way MKIFS_PATH resolves them</li>
+        <li><b>Binaries</b> verified as QNX ELFs by interpreter, needed libraries and sections</li>
+      </ul></div>
+    <div><h3>Still needs the target</h3>
+      <ul class="plain">
+        <li><b>Driver behaviour</b> on real hardware or QEMU devices; no static check proves a devc-* line is right for your board</li>
+        <li><b>Timing</b>: scheduling, pulse latency and watchdog behaviour are runtime properties</li>
+        <li><b>BSP specifics</b>: startup program names vary by board support package; the scaffold marks where yours goes</li>
+      </ul></div>
+  </div>
+  <p class="note">ifs-doctor is a host tool. It does not bundle or require the
+  QNX SDP to check a buildfile; with the SDP installed, <span class="mono">--sdp</span>
+  adds host-file resolution, and the scaffold builds and boots under QEMU.</p>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+  <h2>Roadmap</h2>
+  <ul class="plain">
+    <li><span class="mono">0.1</span><b>Now.</b> 20 buildfile rules, ELF inspector, scaffold for x86_64 and aarch64le, browser checker, CI.</li>
+    <li><span class="mono">0.2</span><b>IFS image inspection.</b> Read a built .ifs back: file table, sizes, what mkifs stripped, diff two images.</li>
+    <li><span class="mono">0.3</span><b>slog2 and trace logs.</b> Parse slog2info / traceprinter output into a timeline with thread and priority.</li>
+    <li><span class="mono">0.4</span><b>Editor support.</b> Language server for buildfiles: rule diagnostics inline, attribute completion.</li>
+  </ul>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>FAQ</h2>
+  <details><summary>Do I need the QNX SDP to use it?</summary>
+    <p>No. Checking a buildfile and inspecting ELFs run anywhere Python 3.9+
+    runs. The SDP (free for non-commercial use through QNX Everywhere) is
+    needed to compile with qcc, build the image with mkifs, and boot it in
+    QEMU or on a Raspberry Pi 5. With it installed, pass
+    <span class="mono">--sdp ~/qnx800</span> for host-file resolution.</p></details>
+  <details><summary>My startup script calls a program from the root filesystem. Why QNX009?</summary>
+    <p>Because from the buildfile alone it looks missing, and that is the
+    common case. Declare it: <span class="mono">--allow sshd</span> per
+    command, and the check stays strict for everything else.</p></details>
+  <details><summary>Why is a missing slogger2 only a warning?</summary>
+    <p>The image boots without it. You find out later, when a driver fails
+    early and slog2info has nothing to read. Warnings are for failures that
+    cost debugging time, errors for failures that cost the boot.</p></details>
+  <details><summary>Does it work for QNX 7.1 buildfiles?</summary>
+    <p>Mostly, with two known differences it will flag: the runtime linker
+    moved out of libc in 8.0 (QNX006/QNX020) and libc is libc.so.5. Those
+    findings are correct for 8.0 targets; treat them as migration notes on
+    7.1.</p></details>
+  <details><summary>How do I run it in CI?</summary>
+    <p><span class="mono">ifs-doctor check image.build --json</span> prints
+    machine-readable findings and exits 1 on any error. No network, no
+    license check, standard library only.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  <span>ifs-doctor 0.1.0 &middot; MIT license</span>
+  <a href="https://github.com/dogsme/ifs-doctor">GitHub</a>
+  <a href="https://qnx.devpost.com">QNX Global Hackathon</a>
+  <span>Not affiliated with QNX or BlackBerry. QNX is a trademark of its owner.</span>
+</div></footer>
+
+<script>
+const RULES = {"QNX001": {"sev": "error", "title": "No bootstrap block", "body": "mkifs needs a [virtual=...] or [physical=...] bootstrap block naming startup-* and procnto; without it the image is not bootable."}, "QNX002": {"sev": "error", "title": "Bootstrap has no startup-* program", "body": "The startup program initializes the CPU/board and hands control to procnto. It must be the first bootstrap entry."}, "QNX003": {"sev": "error", "title": "procnto missing or not last in bootstrap", "body": "procnto (microkernel + process manager) must be the last bootstrap executable; anything after it never runs."}, "QNX004": {"sev": "warning", "title": "PATH does not include /proc/boot", "body": "Bootstrap programs live in /proc/boot. Without it in PATH the startup script cannot find the binaries in the image."}, "QNX005": {"sev": "warning", "title": "LD_LIBRARY_PATH does not include /proc/boot", "body": "Shared libraries placed in the IFS are visible under /proc/boot; procnto needs it to load libc for the first processes."}, "QNX006": {"sev": "error", "title": "Runtime linker not reachable at /usr/lib/ldqnx-64.so.2", "body": "64-bit QNX binaries name /usr/lib/ldqnx-64.so.2 as their interpreter. Include ldqnx-64.so.2 in /usr/lib, or add 'procmgr_symlink ../../proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2' to the startup script (QNX 8.0 moved the linker out of libc.so.5). Without it every dynamically linked program fails to start."}, "QNX007": {"sev": "warning", "title": "libc.so.5 not in image", "body": "QNX 8.0 libc is libc.so.5. Programs in the IFS need it in /proc/boot or a library path unless the IFS is only a secondary image."}, "QNX008": {"sev": "warning", "title": "libgcc_s.so.1 not in image", "body": "QNX 8.0 ships a shared GCC runtime; SDP migration notes say to include libgcc_s.so.1 in OS images."}, "QNX009": {"sev": "error", "title": "Startup script runs a program not in the image", "body": "The command is neither included in the IFS nor a script builtin, so at boot it fails with 'no such file' and everything depending on it stalls."}, "QNX010": {"sev": "error", "title": "Duplicate target path in image", "body": "Two entries claim the same path inside the IFS; mkifs keeps one and the other silently disappears."}, "QNX011": {"sev": "error", "title": "Architecture mismatch", "body": "Bootstrap virtual= arch, startup/procnto variant and included ELF machine types must agree (x86_64 vs aarch64le). A mismatch boots to nothing."}, "QNX012": {"sev": "warning", "title": "Unknown mkifs attribute (typo?)", "body": "mkifs ignores or rejects misspelled attributes; a typo like 'prefx=' silently changes where files land."}, "QNX013": {"sev": "warning", "title": "Binary included without execute permission", "body": "Files copied from a host without +x (common from Windows or a tarball) land non-executable; set [perms=+x] or fix host permissions."}, "QNX014": {"sev": "error", "title": "Host file not found via search paths", "body": "With --sdp given, every host file is resolved against the SDP target tree the way mkifs MKIFS_PATH does. A miss here is a mkifs failure minutes later."}, "QNX015": {"sev": "warning", "title": "waitfor on a path nothing creates", "body": "waitfor blocks the startup script until the path appears; if no included driver creates it, boot hangs at that line."}, "QNX016": {"sev": "warning", "title": "Console driver without /dev/console link", "body": "devc-* creates /dev/ser* etc.; shells expect /dev/console. Add '[type=link] /dev/console=/dev/ser1' or reopen, or the session has no console."}, "QNX017": {"sev": "error", "title": "Included ELF is not a QNX binary", "body": "Same machine type is not enough: a Linux x86-64 binary in a QNX image has the wrong interpreter and will not run under procnto. Rebuild with qcc."}, "QNX018": {"sev": "warning", "title": "No slogger2 in startup script", "body": "Without slogger2, slog2info has nothing to read and early driver failures leave no log. Cheap to include, painful to debug without."}, "QNX019": {"sev": "error", "title": "Parse error", "body": "The buildfile does not parse under mkifs grammar."}, "QNX020": {"sev": "error", "title": "Old QNX linker symlink target", "body": "Pre-8.0 buildfiles linked /usr/lib/ldqnx-64.so.2 to libc.so; in 8.0 the linker is its own file ldqnx-64.so.2 and libc is libc.so.5."}};
+const BROKEN = `# A buildfile with the classic first-week QNX mistakes.
+[virtual=x86_64,multiboot +compress] boot = {
+    procnto-smp-instr
+    startup-x86 -D8250..115200
+}
+[+script] startup-script = {
+    procmgr_symlink ../../proc/boot/libc.so /usr/lib/ldqnx-64.so.2
+    devc-ser8250 -e -b115200
+    my-robot &
+}
+[prefx=/usr/bin]
+my-robot
+my-robot
+`;
+const GOOD = `[-optional]
+[+keeplinked]
+[image=0x2000000]
+[virtual=x86_64,multiboot +compress] boot = {
+    startup-x86 -D8250..115200
+    PATH=/proc/boot:/sbin:/bin:/usr/bin:/usr/sbin
+    LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib procnto-smp-instr
+}
+[+script] startup-script = {
+    SYSNAME=nto
+    procmgr_symlink ../../proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+    slogger2
+    devc-ser8250 -e -b115200
+    reopen
+    pulse-server &
+}
+[type=link] /dev/console=/dev/ser1
+[perms=+x]
+libc.so.5
+ldqnx-64.so.2
+libgcc_s.so.1
+slogger2
+devc-ser8250
+pulse-server=pulse-server
+`;
+const BUILTINS = new Set(["display_msg","procmgr_symlink","waitfor","reopen",
+  "echo","cd","export","set","sleep","ln","mkdir","mount","hostname"]);
+const KNOWN = ["autolink","bigendian","cd","chain","code","compress","data",
+  "filter","image","keeplinked","optional","perms","physical","prefix","ram",
+  "raw","script","search","session","type","uid","gid","virtual","keepsection"];
+
+function check(src){
+  const f = [], lines = src.split("\n");
+  const add = (rule, line, msg) => f.push({rule, line, msg});
+  if(!src.trim()) return {findings:f, empty:true};
+  const boot = src.match(/\[(?:virtual|physical)=([^\s\]]+)[^\]]*\][^{]*\{([^}]*)\}/);
+  let arch = "";
+  if(!boot){ add("QNX001",0,"no [virtual=...]/[physical=...] bootstrap block"); }
+  else{
+    arch = boot[1].split(",")[0];
+    const cmds = boot[2].split("\n").map(s=>s.trim()).filter(Boolean)
+      .filter(s=>!/^[A-Z_]+=/.test(s) || s.includes(" procnto") || s.includes(" startup"));
+    const names = cmds.map(s=>s.replace(/^([A-Z_]+=\S+\s+)+/,"").split(/\s+/)[0]);
+    if(!names.length || !names[0].startsWith("startup"))
+      add("QNX002",0,"first bootstrap program is "+(names[0]||"(none)")+", expected startup-*");
+    if(!names.some(n=>n.startsWith("procnto")))
+      add("QNX003",0,"procnto not in bootstrap block");
+    else if(!names[names.length-1].startsWith("procnto"))
+      add("QNX003",0,"procnto is not last in bootstrap (last is "+names[names.length-1]+")");
+    if(!/PATH=[^\n]*\/proc\/boot/.test(boot[2]))
+      add("QNX004",0,"bootstrap PATH lacks /proc/boot");
+    if(!/LD_LIBRARY_PATH=[^\n]*\/proc\/boot/.test(boot[2]))
+      add("QNX005",0,"bootstrap LD_LIBRARY_PATH lacks /proc/boot");
+  }
+  const is64 = ["x86_64","aarch64le"].includes(arch);
+  const included = new Set();
+  const targets = new Map();
+  let depth = 0;
+  lines.forEach((raw,i)=>{
+    const line = raw.replace(/\s#.*$/,"").trim();
+    const wasDepth = depth;
+    depth += (line.match(/\{/g)||[]).length - (line.match(/\}/g)||[]).length;
+    if(wasDepth > 0) return;
+    const m = line.match(/^\[([^\]]*)\]\s*(.*)$/);
+    if(m){
+      m[1].split(/\s+/).forEach(tok=>{
+        const k = tok.replace(/^[+-]/,"").split("=")[0];
+        if(k && !KNOWN.includes(k))
+          add("QNX012",i+1,"unknown attribute '"+k+"='");
+      });
+    }
+    const body = m ? m[2].trim() : line;
+    if(body && !body.includes("{") && !body.startsWith("#")){
+      const target = body.split("=")[0].trim();
+      if(target && !target.includes(" ")){
+        included.add(target.split("/").pop());
+        if(targets.has(target))
+          add("QNX010",i+1,target+" already included at line "+targets.get(target));
+        else targets.set(target,i+1);
+      }
+    }
+  });
+  if(is64){
+    const sym = src.match(/procmgr_symlink\s+(\S+)\s+\/usr\/lib\/ldqnx-64\.so\.2/);
+    if(sym && /libc\.so/.test(sym[1]))
+      add("QNX020",0,"symlink points at "+sym[1]+"; QNX 8.0 linker is ldqnx-64.so.2 itself");
+    if(!sym && !/\[prefix=\/usr\/lib\][\s\S]*ldqnx-64\.so\.2/.test(src))
+      add("QNX006",0,"ldqnx-64.so.2 neither placed in /usr/lib nor symlinked there");
+    if(!included.has("libc.so.5") && !included.has("libc.so"))
+      add("QNX007",0,"libc.so.5 not included in the image");
+    if(!included.has("libgcc_s.so.1"))
+      add("QNX008",0,"libgcc_s.so.1 not included in the image");
+  }
+  const script = src.match(/\[\+script\][^{]*\{([^}]*)\}/);
+  if(script){
+    let slogger = false, devc = false;
+    script[1].split("\n").map(s=>s.trim()).filter(Boolean).forEach(line=>{
+      const cmd = line.replace(/^([A-Z_]+=\S+\s+)+/,"").split(/\s+/)[0].replace(/&$/,"");
+      if(cmd === "slogger2") slogger = true;
+      if(cmd.startsWith("devc-")) devc = true;
+      if(BUILTINS.has(cmd) || cmd.includes("=")) return;
+      if(!included.has(cmd))
+        add("QNX009",0,"startup script runs '"+cmd+"' but it is not included in the image");
+    });
+    if(!slogger) add("QNX018",0,"startup script never starts slogger2");
+    if(devc && !src.includes("/dev/console"))
+      add("QNX016",0,"devc-* driver started but no /dev/console link");
+  }
+  f.sort((a,b)=> (RULES[a.rule].sev==="error"?0:1) - (RULES[b.rule].sev==="error"?0:1));
+  return {findings:f, empty:false};
+}
+
+const srcEl = document.getElementById("src");
+const resEl = document.getElementById("results");
+const detEl = document.getElementById("detail");
+function showDetail(rule){
+  const r = RULES[rule]; if(!r) return;
+  detEl.hidden = false;
+  detEl.innerHTML = '<span class="mono">'+rule+'</span> ' +
+    '<span class="sev '+r.sev+'">'+r.sev+'</span> <b>'+r.title+'</b><p>'+r.body+'</p>';
+}
+function run(){
+  const {findings, empty} = check(srcEl.value);
+  detEl.hidden = true;
+  if(empty){
+    resEl.innerHTML = '<div class="empty"><span class="mono">empty input</span>' +
+      'Paste a buildfile or load a sample first.</div>';
+    return;
+  }
+  const errs = findings.filter(x=>RULES[x.rule].sev==="error").length;
+  const warns = findings.length - errs;
+  let h = '<div class="verdict"><span class="sev '+(errs?"error":"ok")+'">' +
+    (errs?"FAIL":"OK")+'</span><span>'+errs+' error(s)</span><span>' +
+    warns+' warning(s)</span></div>';
+  if(!findings.length){
+    h += '<div class="empty"><span class="mono">clean</span>' +
+      'No findings. This buildfile passes the browser core rules.</div>';
+  } else {
+    h += '<table><tr><th>Severity</th><th>Rule</th><th>Finding</th></tr>';
+    findings.forEach(x=>{
+      h += '<tr data-rule="'+x.rule+'"><td><span class="sev '+RULES[x.rule].sev+'">' +
+        RULES[x.rule].sev+'</span></td><td class="mono">'+x.rule +
+        (x.line?':'+x.line:'')+'</td><td>'+x.msg+'</td></tr>';
+    });
+    h += '</table>';
+  }
+  resEl.innerHTML = h;
+  resEl.querySelectorAll("tr[data-rule]").forEach(tr =>
+    tr.addEventListener("click", ()=>showDetail(tr.dataset.rule)));
+}
+document.getElementById("run").addEventListener("click", run);
+document.getElementById("sample-broken").addEventListener("click", ()=>{
+  srcEl.value = BROKEN; run(); });
+document.getElementById("sample-good").addEventListener("click", ()=>{
+  srcEl.value = GOOD; run(); });
+document.getElementById("clear").addEventListener("click", ()=>{
+  srcEl.value = ""; run(); });
+document.querySelectorAll("#rules-table tr[data-rule]").forEach(tr =>
+  tr.addEventListener("click", ()=>{
+    const d = document.getElementById("rule-detail");
+    const r = RULES[tr.dataset.rule];
+    d.hidden = false;
+    d.innerHTML = '<span class="mono">'+tr.dataset.rule+'</span> ' +
+      '<span class="sev '+r.sev+'">'+r.sev+'</span> <b>'+r.title+'</b><p>'+r.body+'</p>';
+  }));
+srcEl.value = BROKEN; run();
+</script>
+</body>
+</html>

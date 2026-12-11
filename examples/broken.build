@@ -1,0 +1,14 @@
+# A buildfile with the classic first-week QNX mistakes.
+# Run: ifs-doctor check examples/broken.build
+[virtual=x86_64,multiboot +compress] boot = {
+    procnto-smp-instr
+    startup-x86 -D8250..115200
+}
+[+script] startup-script = {
+    procmgr_symlink ../../proc/boot/libc.so /usr/lib/ldqnx-64.so.2
+    devc-ser8250 -e -b115200
+    my-robot &
+}
+[prefx=/usr/bin]
+my-robot
+my-robot

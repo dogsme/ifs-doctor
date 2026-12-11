@@ -1,0 +1,28 @@
+# pulse-server — QNX 8.0 image for x86_64 (QEMU). Checked by ifs-doctor.
+[-optional]
+[+keeplinked]
+[image=0x2000000]
+[virtual=x86_64,multiboot +compress] boot = {
+    startup-x86 -D8250..115200
+    PATH=/proc/boot:/sbin:/bin:/usr/bin:/usr/sbin
+    LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib procnto-smp-instr
+}
+[+script] startup-script = {
+    SYSNAME=nto
+    TERM=qansi
+    procmgr_symlink ../../proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+    slogger2
+    devc-ser8250 -e -b115200
+    reopen
+    display_msg "pulse-server starting"
+    pulse-server &
+}
+[type=link] /dev/console=/dev/ser1
+[search=${QNX_TARGET}/x86_64/boot/sys:${QNX_TARGET}/x86_64/sbin:${QNX_TARGET}/x86_64/usr/sbin:${QNX_TARGET}/x86_64/bin:${QNX_TARGET}/x86_64/usr/bin:${QNX_TARGET}/x86_64/lib:${QNX_TARGET}/x86_64/usr/lib]
+[perms=+x]
+libc.so.5
+ldqnx-64.so.2
+libgcc_s.so.1
+slogger2
+devc-ser8250
+pulse-server=pulse-server

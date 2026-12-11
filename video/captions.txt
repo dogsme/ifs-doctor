@@ -1,0 +1,18 @@
+ifs-doctor demo captions (paste into the YouTube description)
+
+0:00 Every QNX developer knows this failure: the image builds, QEMU
+starts, and the console says nothing. The mistake is in the buildfile.
+0:14 procnto before startup, a script calling a driver that is not in
+the image, a duplicate path, a misspelled attribute. Each finding names
+the failure it prevents.
+0:40 QNX 8.0 moved the runtime linker out of libc. If ldqnx-64.so.2 is
+not reachable at /usr/lib, every dynamically linked program fails to start.
+1:04 A Linux x86-64 binary in a QNX image looks fine until boot. The
+ELF inspector reads the interpreter, needed libraries, and QNX sections.
+1:26 The scaffold is a real QNX pulse server with a qcc Makefile and a
+buildfile that passes all twenty checks, for x86_64 or aarch64le.
+1:52 In CI it exits one on any error and emits JSON. There is a
+browser checker for trying it without installing anything.
+2:14 ifs-doctor. Preflight checks for QNX 8.0 mkifs images.
+Source: https://github.com/dogsme/ifs-doctor
+Live checker: https://dogsme.github.io/ifs-doctor/

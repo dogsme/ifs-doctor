@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ifs-doctor"
+version = "0.1.0"
+description = "Preflight checks for QNX 8.0 mkifs buildfiles and QNX ELF binaries"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = ["qnx", "mkifs", "rtos", "embedded", "buildfile", "linter"]
+
+[project.scripts]
+ifs-doctor = "ifs_doctor.cli:main"
+
+[tool.setuptools]
+packages = ["ifs_doctor"]
