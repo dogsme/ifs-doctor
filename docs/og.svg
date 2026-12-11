@@ -1,10 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#0e1113"/>
-  <rect x="72" y="72" width="1056" height="486" rx="12" fill="#15191c" stroke="#262c31"/>
-  <text x="112" y="170" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="30" fill="#9aa3a9">v0.1.0 · MIT · host tool for QNX 8.0</text>
-  <text x="112" y="262" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="64" font-weight="600" fill="#e9ebec">ifs<tspan fill="#d64541">-</tspan>doctor</text>
-  <text x="112" y="336" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="34" fill="#c9cfd3">Catch the buildfile mistake before</text>
-  <text x="112" y="384" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="34" fill="#c9cfd3">QEMU boots to silence</text>
-  <path d="M112 470h180l28-72 42 144 28-72h290" stroke="#d64541" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="716" y="486" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="28" fill="#9aa3a9">20 rules · 0 dependencies</text>
+  <defs>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M30 0H0V30" fill="none" stroke="rgba(244,248,253,0.08)" stroke-width="1"/>
+    </pattern>
+    <pattern id="grid-major" width="150" height="150" patternUnits="userSpaceOnUse">
+      <path d="M150 0H0V150" fill="none" stroke="rgba(244,248,253,0.16)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#0a3464"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#grid-major)"/>
+  <rect x="28" y="28" width="1144" height="574" fill="none" stroke="rgba(244,248,253,0.45)" stroke-width="2"/>
+  <rect x="40" y="40" width="1120" height="550" fill="none" stroke="rgba(244,248,253,0.2)" stroke-width="1"/>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace">
+    <text x="84" y="118" font-size="24" letter-spacing="4" fill="#a9c6e2">SHEET 01 / V0.1.0 / MIT / HOST TOOL FOR QNX 8.0</text>
+    <text x="80" y="232" font-size="92" font-weight="700" letter-spacing="2" fill="#f4f8fd">IFS<tspan fill="#ffb27a">-</tspan>DOCTOR</text>
+    <text x="84" y="304" font-size="34" fill="#c9ddf2">Catch the buildfile mistake before</text>
+    <text x="84" y="350" font-size="34" fill="#c9ddf2">QEMU boots to silence.</text>
+    <g fill="rgba(13,63,117,0.7)" stroke="#f4f8fd" stroke-width="2">
+      <rect x="84" y="420" width="200" height="64"/>
+      <rect x="340" y="420" width="200" height="64"/>
+      <rect x="596" y="420" width="240" height="64"/>
+    </g>
+    <g font-size="23" font-weight="700" fill="#f4f8fd" text-anchor="middle">
+      <text x="184" y="460">startup-x86</text>
+      <text x="440" y="460">procnto</text>
+      <text x="716" y="460">ldqnx-64.so.2</text>
+    </g>
+    <g stroke="#f4f8fd" stroke-width="2">
+      <line x1="284" y1="452" x2="332" y2="452"/>
+      <path d="M332 452 l-12 -6 v12 z" fill="#f4f8fd"/>
+      <line x1="540" y1="452" x2="588" y2="452"/>
+      <path d="M588 452 l-12 -6 v12 z" fill="#f4f8fd"/>
+    </g>
+    <circle cx="184" cy="396" r="14" fill="#0a3464" stroke="#ff6712" stroke-width="2.5"/>
+    <text x="184" y="403" font-size="17" font-weight="700" fill="#ffb27a" text-anchor="middle">1</text>
+    <path d="M184 410 V420" stroke="#ff6712" stroke-width="2"/>
+    <g transform="rotate(-6 980 300)">
+      <rect x="872" y="252" width="216" height="92" fill="none" stroke="#ff5a36" stroke-width="5"/>
+      <rect x="882" y="262" width="196" height="72" fill="none" stroke="#ff5a36" stroke-width="1.5"/>
+      <text x="980" y="318" font-size="54" font-weight="700" letter-spacing="10" fill="#ff5a36" text-anchor="middle">FAIL</text>
+    </g>
+    <text x="84" y="556" font-size="24" letter-spacing="3" fill="#a9c6e2">20 RULES / 0 DEPENDENCIES / DWG NO. IFS-001</text>
+  </g>
 </svg>
