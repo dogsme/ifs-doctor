@@ -29,10 +29,18 @@ nav .links{display:flex;gap:22px;margin-left:auto;font-size:13.5px;color:var(--m
 nav .links a{color:var(--muted)}
 nav .links a:hover{color:var(--text);text-decoration:none}
 .btn{display:inline-block;padding:9px 16px;border:1px solid var(--line);
-  border-radius:6px;font-size:13.5px;font-weight:500;background:var(--surface)}
+  border-radius:6px;font-size:13.5px;font-weight:500;background:var(--surface);
+  font-family:var(--sans);cursor:pointer}
 .btn:hover{border-color:var(--faint);text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn.primary{background:var(--text);color:#111;border-color:var(--text)}
 .btn.primary:hover{background:#fff}
+.btn.primary:disabled{opacity:.55;cursor:wait;transform:none}
+.chip:active{transform:translateY(1px)}
+@keyframes verdict-flash{from{background:#2a2f33}to{background:transparent}}
+.verdict.flash{animation:verdict-flash .6s ease-out}
+.verdict .ran-at{color:var(--faint);margin-left:auto}
 header{padding:72px 0 48px;border-bottom:1px solid var(--line)}
 .eyebrow{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:16px}
 .eyebrow b{color:var(--accent);font-weight:500}
@@ -155,14 +163,14 @@ footer a{color:var(--muted)}
   <div class="app">
     <div class="app-bar">
       <span class="title">image.build</span>
-      <button class="chip" id="sample-broken">Broken sample</button>
-      <button class="chip" id="sample-good">Working sample</button>
-      <button class="chip" id="clear">Clear</button>
-      <button class="btn primary" id="run" style="padding:7px 14px">Run checks</button>
+      <button type="button" class="chip" id="sample-broken">Broken sample</button>
+      <button type="button" class="chip" id="sample-good">Working sample</button>
+      <button type="button" class="chip" id="clear">Clear</button>
+      <button type="button" class="btn primary" id="run" style="padding:7px 14px">Run checks</button>
     </div>
     <div class="app-body">
       <textarea id="src" spellcheck="false" aria-label="mkifs buildfile"></textarea>
-      <div class="results" id="results">
+      <div class="results" id="results" aria-live="polite">
         <div class="empty"><span class="mono">no result yet</span>
         Load a sample or paste a buildfile, then run the checks.</div>
       </div>
@@ -463,9 +471,10 @@ function run(){
   }
   const errs = findings.filter(x=>RULES[x.rule].sev==="error").length;
   const warns = findings.length - errs;
-  let h = '<div class="verdict"><span class="sev '+(errs?"error":"ok")+'">' +
+  const ranAt = new Date().toLocaleTimeString([], {hour12:false});
+  let h = '<div class="verdict flash"><span class="sev '+(errs?"error":"ok")+'">' +
     (errs?"FAIL":"OK")+'</span><span>'+errs+' error(s)</span><span>' +
-    warns+' warning(s)</span></div>';
+    warns+' warning(s)</span><span class="ran-at">checked '+ranAt+'</span></div>';
   if(!findings.length){
     h += '<div class="empty"><span class="mono">clean</span>' +
       'No findings. This buildfile passes the browser core rules.</div>';
@@ -482,13 +491,31 @@ function run(){
   resEl.querySelectorAll("tr[data-rule]").forEach(tr =>
     tr.addEventListener("click", ()=>showDetail(tr.dataset.rule)));
 }
-document.getElementById("run").addEventListener("click", run);
+const runBtn = document.getElementById("run");
+runBtn.addEventListener("click", ()=>{
+  runBtn.disabled = true;
+  runBtn.textContent = "Checking...";
+  // Let the button state paint before the (fast) synchronous check runs,
+  // so the click always produces visible feedback.
+  requestAnimationFrame(()=>setTimeout(()=>{
+    run();
+    runBtn.disabled = false;
+    runBtn.textContent = "Run checks";
+    if(window.innerWidth <= 820)
+      resEl.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }, 30));
+});
+function setActiveChip(id){
+  ["sample-broken","sample-good","clear"].forEach(c =>
+    document.getElementById(c).classList.toggle("active", c === id));
+}
 document.getElementById("sample-broken").addEventListener("click", ()=>{
-  srcEl.value = BROKEN; run(); });
+  srcEl.value = BROKEN; setActiveChip("sample-broken"); run(); });
 document.getElementById("sample-good").addEventListener("click", ()=>{
-  srcEl.value = GOOD; run(); });
+  srcEl.value = GOOD; setActiveChip("sample-good"); run(); });
 document.getElementById("clear").addEventListener("click", ()=>{
-  srcEl.value = ""; run(); });
+  srcEl.value = ""; setActiveChip("clear"); run(); });
+srcEl.addEventListener("input", ()=>setActiveChip(null));
 document.querySelectorAll("#rules-table tr[data-rule]").forEach(tr =>
   tr.addEventListener("click", ()=>{
     const d = document.getElementById("rule-detail");
