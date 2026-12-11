@@ -1,4 +1,4 @@
-# Devpost submission — ifs-doctor
+# Devpost submission - ifs-doctor
 
 Category (one): **Developer Tooling & Host Tools**
 Also entered for: Best use of QNX-specific Technologies (bonus)
@@ -6,7 +6,7 @@ Deadline: Tue 15 Dec 2026 14:00 EST / Wed 16 Dec 2026 02:00 WIB
 Target submit: 15 Dec WIB (one day early)
 
 ## Project name
-ifs-doctor — preflight checks for QNX 8.0 mkifs images
+ifs-doctor - preflight checks for QNX 8.0 mkifs images
 
 ## Tagline
 Catches the buildfile mistakes that make a QNX image boot to a silent
@@ -32,7 +32,7 @@ the long form and the fix. Severity follows consequence: errors fail
 mkifs or the boot, warnings cost debugging time (no slogger2, no
 /dev/console link).
 
-Three more pieces make it a workflow, not a linter. The ELF inspector
+Three more pieces sit around the checker. The ELF inspector
 verifies binaries are actually QNX binaries by PT_INTERP (ldqnx),
 DT_NEEDED (libc.so.5) and the QNX_info/QNX_usage sections mkifs
 preserves. With `--sdp ~/qnx800`, host files are resolved against the
@@ -41,7 +41,9 @@ found in milliseconds instead of at mkifs time. And `ifs-doctor
 scaffold` generates a complete starter project: a pulse-server C
 application using ChannelCreate, MsgReceivePulse, a pulse timer and
 slog2, a qcc Makefile, a buildfile that passes its own checker, and a
-QEMU run script, for x86_64 or aarch64le.
+QEMU run script, for x86_64 or aarch64le. The scaffold has not been
+built with the SDP or booted in QEMU yet. Its buildfile passes the
+checker, and the boot is still unproven.
 
 There is a browser checker on the project page for trying it without
 installing anything. The CLI is Python standard library only, exits 1
@@ -69,12 +71,10 @@ Full steps in README "Build and run instructions".
 ## Links
 - Repository: https://github.com/dogsme/ifs-doctor (public, MIT)
 - Live checker/docs: https://dogsme.github.io/ifs-doctor/
-- Video: [NEED: YouTube URL after user uploads video/ifs-doctor-demo.mp4]
+- Video: https://youtu.be/qD1PPFcrWjk
 
 ## Remaining user steps before submit
-1. Upload video/ifs-doctor-demo.mp4 to YouTube, public, under 3 min.
-   Title: "ifs-doctor — preflight checks for QNX 8.0 mkifs images".
-   Paste captions from video/captions.txt into the description.
+1. Video is up: https://youtu.be/qD1PPFcrWjk
 2. Approve Devpost submission; submit 15 Dec WIB.
 3. Optional upgrade: create myQNX account, accept the free
    non-commercial SDP 8.0 license, install SDP + QEMU, boot the

@@ -136,7 +136,7 @@ def check(bf, arch=None, sdp=None, allow=(), host_root=None):
         for key in attrs:
             if key not in KNOWN_ATTRS:
                 near = difflib.get_close_matches(key, KNOWN_ATTRS, n=1)
-                hint = f" — did you mean '{near[0]}='?" if near else ""
+                hint = f" - did you mean '{near[0]}='?" if near else ""
                 add("QNX012", line, f"unknown attribute '{key}='{hint}")
 
     boot = bf.bootstrap

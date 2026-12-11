@@ -1,4 +1,4 @@
-# pulse-server — QNX 8.0 image for aarch64le (QEMU). Checked by ifs-doctor.
+# pulse-server - QNX 8.0 image for aarch64le (QEMU). Checked by ifs-doctor.
 [-optional]
 [+keeplinked]
 [image=0x2000000]

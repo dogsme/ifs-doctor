@@ -47,7 +47,7 @@ class ElfInfo:
                     f"(sections {', '.join(self.qnx_sections)})")
         if self.interp:
             return (f"NOT a QNX binary: {self.machine} ELF with interp "
-                    f"{self.interp} — it will not run under procnto")
+                    f"{self.interp} - it will not run under procnto")
         return f"{self.machine} ELF, no QNX markers (static or stripped?)"
 
 

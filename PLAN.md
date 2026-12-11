@@ -1,6 +1,6 @@
-# QNX Global Hackathon — plan (11 Dec 2026)
+# QNX Global Hackathon - plan (11 Dec 2026)
 
-Official: https://qnx.devpost.com — deadline Tue 15 Dec 2026 14:00 EST =
+Official: https://qnx.devpost.com - deadline Tue 15 Dec 2026 14:00 EST =
 Wed 16 Dec 2026 02:00 WIB (verified with `date`). Target submit: 15 Dec WIB.
 Category (one): Developer Tooling & Host Tools ($4,000 / $2,000).
 Also eligible for Best use of QNX-specific Technologies ($3,500).
@@ -32,9 +32,9 @@ C app + qcc Makefile + QEMU run script) for reviewers who have SDP 8.0.
 - [x] Public repo, MIT license detectable at top level
 - [x] Build/run instructions: QNX version, target, toolchain (README)
 - [x] English description (SUBMISSION.md)
-- [ ] Public YouTube demo < 3 min — video file rendered here; upload is
+- [ ] Public YouTube demo < 3 min - video file rendered here; upload is
       user's external-send approval step
 - [x] One category: Developer Tooling & Host Tools
-- [ ] Devpost submit — user approval, target 15 Dec WIB
+- [ ] Devpost submit - user approval, target 15 Dec WIB
 - Optional upgrade if user creates myQNX + installs SDP: run scaffold on
   QEMU, replace demo segment with real boot footage, strengthen evidence.

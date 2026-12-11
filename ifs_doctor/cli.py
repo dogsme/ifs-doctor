@@ -31,7 +31,7 @@ def _cmd_check(args):
         for f in findings:
             print(f)
         verdict = "FAIL" if errors else "OK"
-        print(f"\n{verdict}: {args.buildfile} — {errors} error(s), "
+        print(f"\n{verdict}: {args.buildfile} - {errors} error(s), "
               f"{warnings} warning(s), {len(bf.entries)} buildfile entries")
         if findings:
             print("Run `ifs-doctor explain <RULE>` for the boot failure "
