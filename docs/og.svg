@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0e1113"/>
+  <rect x="72" y="72" width="1056" height="486" rx="12" fill="#15191c" stroke="#262c31"/>
+  <text x="112" y="170" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="30" fill="#9aa3a9">v0.1.0 · MIT · host tool for QNX 8.0</text>
+  <text x="112" y="262" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="64" font-weight="600" fill="#e9ebec">ifs<tspan fill="#d64541">-</tspan>doctor</text>
+  <text x="112" y="336" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="34" fill="#c9cfd3">Catch the buildfile mistake before</text>
+  <text x="112" y="384" font-family="-apple-system,Segoe UI,Roboto,sans-serif" font-size="34" fill="#c9cfd3">QEMU boots to silence</text>
+  <path d="M112 470h180l28-72 42 144 28-72h290" stroke="#d64541" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="716" y="486" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="28" fill="#9aa3a9">20 rules · 0 dependencies</text>
+</svg>

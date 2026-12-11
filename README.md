@@ -60,10 +60,10 @@ make image      # mkifs -v image.build pulse-server.ifs
 Expected console output: `pulse-server: up, ticking every 1s ...`, then
 one `tick N` line per second.
 
-## Evidence of QNX use
+## How QNX 8.0 semantics are encoded
 
-This is a host-based developer tool for QNX 8.0, per the hackathon's
-host-tool provision. The QNX connection is in the code, not the name:
+This is a host-based developer tool for QNX 8.0. The QNX connection is
+in the code, not the name:
 
 - `ifs_doctor/buildfile.py` — parser for the mkifs buildfile grammar
   (bootstrap blocks, `[+script]`, `type=link`, stateful
@@ -88,9 +88,14 @@ binaries before mkifs runs, and says so plainly where it cannot.
 
 ## Roadmap
 
-- 0.2 — read a built `.ifs` back: file table, sizes, image diff.
+- 0.1 (shipped) — 20 buildfile rules, ELF inspector, scaffold for
+  x86_64 and aarch64le, browser checker, JSON output for CI.
+- 0.2 (next) — read a built `.ifs` back: file table, sizes, image diff.
 - 0.3 — slog2info / traceprinter log parsing into a thread timeline.
 - 0.4 — language server for buildfiles (inline diagnostics, completion).
+
+Not planned: a GUI, bundling any part of the QNX SDP, or checks that
+need the target running.
 
 ## License
 

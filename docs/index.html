@@ -9,12 +9,16 @@
 <meta property="og:description" content="Check mkifs buildfiles and QNX ELF binaries on the host, before mkifs and QEMU.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dogsme.github.io/ifs-doctor/">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://dogsme.github.io/ifs-doctor/og.svg">
+<meta name="twitter:image" content="https://dogsme.github.io/ifs-doctor/og.svg">
+<link rel="canonical" href="https://dogsme.github.io/ifs-doctor/">
+<meta name="theme-color" content="#0e1113">
 <meta name="description" content="Host tool that checks QNX 8.0 mkifs buildfiles and QNX ELF binaries for the mistakes that make an image fail in mkifs or boot to a silent hang.">
 <style>
 :root{
   --bg:#0e1113; --surface:#15191c; --surface2:#1a1f23; --line:#262c31;
-  --text:#e9ebec; --muted:#9aa3a9; --faint:#6b747b;
+  --text:#e9ebec; --muted:#a7b0b6; --faint:#868f96;
   --accent:#d64541; --ok:#4caf7d; --warn:#d9a441; --err:#e05a52;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
@@ -127,6 +131,55 @@ nav .links a.active{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent);pa
 .finding-preview table{margin-top:0}
 summary::marker{color:var(--faint)}
 details[open] summary{color:var(--text)}
+.skip{position:absolute;left:-9999px;top:0;background:var(--text);color:#111;
+  padding:8px 14px;border-radius:0 0 6px 0;z-index:20;font-size:13px}
+.skip:focus{left:0}
+a:focus-visible,summary:focus-visible,tr[data-rule]:focus-visible,
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+  gap:44px;align-items:center}
+.term{border:1px solid var(--line);border-radius:8px;background:#101315;
+  overflow:hidden;font-family:var(--mono);font-size:12px;line-height:1.65}
+.term-bar{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;
+  border-bottom:1px solid var(--line);background:var(--surface2);color:var(--muted)}
+.term-bar a{color:var(--muted);white-space:nowrap}
+.term-bar a:hover{color:var(--text)}
+.term pre{padding:14px 16px;overflow-x:auto;color:#c9cfd3}
+.term .p{color:var(--faint)} .term .e{color:var(--err)} .term .w{color:var(--warn)}
+.term .ok{color:var(--ok)} .term .dim{color:var(--faint)}
+.copy-btn{margin-left:10px;font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  background:transparent;border:1px solid var(--line);border-radius:4px;
+  padding:2px 8px;cursor:pointer}
+.copy-btn:hover{color:var(--text);border-color:var(--faint)}
+.trust{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:26px;color:var(--muted);
+  font-size:13px}
+.trust span::before{content:"";display:inline-block;width:6px;height:6px;
+  border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:2px}
+pre.code{background:#101315;border:1px solid var(--line);border-radius:8px;
+  padding:16px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;
+  line-height:1.65;color:#c9cfd3;margin-top:16px}
+pre.code .p{color:var(--faint)} pre.code .c{color:var(--faint)}
+.doc-h{margin-top:40px}
+.rule-filter{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rule-filter input{background:var(--surface);border:1px solid var(--line);
+  border-radius:6px;color:var(--text);font-family:var(--mono);font-size:13px;
+  padding:8px 12px;min-width:min(320px,100%)}
+.rule-filter .count{color:var(--faint);font-family:var(--mono);font-size:12px}
+.pipeline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:28px;
+  font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.pipeline .node{border:1px solid var(--line);border-radius:6px;padding:8px 12px;
+  background:var(--surface)}
+.pipeline .node b{color:var(--text);font-weight:500}
+.pipeline .arr{color:var(--faint)}
+.status{font-family:var(--mono);font-size:11px;border:1px solid var(--line);
+  border-radius:4px;padding:1px 7px;margin-left:10px;vertical-align:2px}
+.status.shipped{color:var(--ok);border-color:#274435}
+.status.next{color:var(--warn);border-color:#4a3d24}
+.status.later{color:var(--muted)}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto} .verdict.flash{animation:none}
+  .btn:active,.chip:active{transform:none}
+}
 footer{padding:40px 0 56px;color:var(--faint);font-size:13px}
 footer .wrap{display:flex;gap:24px;flex-wrap:wrap}
 footer a{color:var(--muted)}
@@ -141,6 +194,7 @@ footer a{color:var(--muted)}
   nav .links{margin-left:0;gap:16px;flex-wrap:wrap;font-size:13px}
   .nav-cta{display:none}
   header{padding:48px 0 40px}
+  .hero{grid-template-columns:1fr;gap:32px}
   .install{display:block;overflow-x:auto;white-space:nowrap}
   table{display:block;overflow-x:auto}
   .stats{grid-template-columns:1fr 1fr}
@@ -149,6 +203,7 @@ footer a{color:var(--muted)}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Main"><div class="wrap">
   <a class="logo" href="#/">ifs<b>-</b>doctor</a>
   <div class="links">
@@ -161,32 +216,56 @@ footer a{color:var(--muted)}
   </div>
 </div></nav>
 
+<main id="main">
 <header data-page="home"><div class="wrap">
-  <div class="eyebrow">Host tool for <b>QNX 8.0</b> &middot; mkifs buildfiles and ELF binaries</div>
-  <h1>Your QNX image boots to a silent hang. The mistake was in the buildfile.</h1>
-  <p class="sub">ifs-doctor checks mkifs buildfiles and QNX ELF binaries on the
-  host, before mkifs and QEMU: missing runtime linker, procnto in the wrong
-  place, a startup script calling a program that is not in the image, a Linux
-  binary copied into a QNX image. Each finding names the boot failure it prevents.</p>
-  <div class="cta">
-    <a class="btn primary" href="#/app">Check a buildfile</a>
-    <a class="btn" href="https://github.com/dogsme/ifs-doctor">Source on GitHub</a>
-  </div>
-  <div><span class="install"><span class="p">$</span> pip install git+https://github.com/dogsme/ifs-doctor
-  &nbsp;<span class="p"># or</span>&nbsp; python3 -m ifs_doctor check image.build</span></div>
-  <div class="finding-preview" aria-label="Example checker output">
-    <div class="fp-bar"><span>image.build</span><span>6 errors &middot; 6 warnings</span></div>
-    <table>
-      <tr><td><span class="sev error">error</span></td><td class="mono">QNX003</td><td>procnto is not last in bootstrap</td></tr>
-      <tr><td><span class="sev error">error</span></td><td class="mono">QNX020</td><td>Linker symlink points at libc.so, not ldqnx-64.so.2</td></tr>
-      <tr><td><span class="sev error">error</span></td><td class="mono">QNX009</td><td>Startup script runs my-robot, which is not in the image</td></tr>
-    </table>
+  <div class="hero">
+   <div>
+    <div class="eyebrow">v0.1.0 &middot; MIT &middot; host tool for <b>QNX 8.0</b></div>
+    <h1>Catch the buildfile mistake before QEMU boots to silence</h1>
+    <p class="sub">ifs-doctor checks mkifs buildfiles and QNX ELF binaries on
+    the host, before mkifs runs: procnto in the wrong place, the runtime
+    linker unreachable at <span class="mono">/usr/lib/ldqnx-64.so.2</span>, a
+    startup script calling a program that is not in the image, a Linux binary
+    copied into a QNX image. Every finding names the boot failure it prevents
+    and the fix.</p>
+    <div class="cta">
+      <a class="btn primary" href="#/app">Check a buildfile</a>
+      <a class="btn" href="#/docs">Read the docs</a>
+    </div>
+    <div><span class="install"><span class="p">$</span> <span id="install-cmd">pip install git+https://github.com/dogsme/ifs-doctor</span><button type="button" class="copy-btn" id="copy-install" aria-live="polite">Copy</button></span></div>
+    <div class="trust" aria-label="Project facts">
+      <span>Open source, MIT</span>
+      <span>Zero dependencies, Python 3.9+ stdlib</span>
+      <span>No network, no telemetry</span>
+      <span>17 unit tests</span>
+    </div>
+   </div>
+   <div class="term" aria-label="Terminal: real checker output on the bundled broken example">
+    <div class="term-bar"><span>examples/broken.build</span><a href="#/app">Run it in the browser &rarr;</a></div>
+    <pre><span class="p">$</span> ifs-doctor check examples/broken.build
+<span class="e">ERROR</span>   QNX002:3  first bootstrap program is
+        procnto-smp-instr, expected startup-*
+<span class="e">ERROR</span>   QNX003:3  procnto is not last in bootstrap
+        (last is startup-x86)
+<span class="e">ERROR</span>   QNX009:7  startup script runs 'devc-ser8250'
+        but it is not included in the image
+<span class="e">ERROR</span>   QNX020:7  symlink points at
+        ../../proc/boot/libc.so; QNX 8.0 linker is
+        ldqnx-64.so.2 itself
+<span class="w">WARNING</span> QNX012:12 unknown attribute 'prefx='
+        <span class="dim">-- did you mean 'prefix='?</span>
+
+<span class="e">FAIL</span>  5 errors, 7 warnings <span class="dim">(exit 1)</span>
+
+<span class="p">$</span> ifs-doctor check examples/qemu-x86_64/image.build
+<span class="ok">OK</span>    0 errors, 0 warnings, 9 buildfile entries</pre>
+   </div>
   </div>
   <div class="stats">
-    <div class="stat"><div class="n">20</div><div class="l">checks, each tied to a named boot failure</div></div>
-    <div class="stat"><div class="n">2</div><div class="l">targets: x86_64 (QEMU) and aarch64le (Raspberry Pi 5)</div></div>
-    <div class="stat"><div class="n">17</div><div class="l">unit tests covering parser, rules, ELF, scaffold, CLI</div></div>
-    <div class="stat"><div class="n">0</div><div class="l">dependencies. Python 3.9+ standard library only</div></div>
+    <div class="stat"><div class="n">20</div><div class="l">rules: 11 errors that cost the boot, 9 warnings that cost debugging time</div></div>
+    <div class="stat"><div class="n">14</div><div class="l">of them run in the browser checker; the CLI adds ELF and SDP checks</div></div>
+    <div class="stat"><div class="n">17</div><div class="l">unit tests over parser, rules, ELF, scaffold and CLI</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">dependencies and network calls. Standard library only</div></div>
   </div>
 </div></header>
 
@@ -194,7 +273,7 @@ footer a{color:var(--muted)}
   <div class="page-head"><div class="eyebrow">Browser checker</div><h2>Checker</h2></div>
   <p class="lede">Paste a buildfile, or load an example. The browser runs the core
   rules; the CLI runs all 20 plus ELF inspection and SDP host-file resolution.
-  Click any finding or rule for the failure it prevents.</p>
+  Click any finding or rule for the failure it prevents. Ctrl+Enter in the editor runs the checks.</p>
   <div class="app">
     <div class="app-bar">
       <span class="title">image.build</span>
@@ -240,11 +319,65 @@ footer a{color:var(--muted)}
       mkifs preserves, so a Linux x86-64 binary in a QNX image is caught on
       the host.</p></div>
   </div>
+
+  <div class="pipeline" aria-label="Checker pipeline">
+    <span class="node"><b>image.build</b></span><span class="arr">&rarr;</span>
+    <span class="node">parse mkifs grammar</span><span class="arr">&rarr;</span>
+    <span class="node">target-path table</span><span class="arr">&rarr;</span>
+    <span class="node">20 rules</span><span class="arr">&rarr;</span>
+    <span class="node"><b>findings + exit code</b></span>
+  </div>
+  <div class="two">
+    <div><h3>Browser checker</h3>
+      <ul class="plain">
+        <li><b>14 core rules</b> over the pasted text: bootstrap order, linker
+        reachability, script commands, duplicates, attribute typos</li>
+        <li><b>Runs locally.</b> The buildfile never leaves the tab</li>
+        <li><b>No host files.</b> It cannot see your SDP tree or your binaries</li>
+      </ul></div>
+    <div><h3>CLI</h3>
+      <ul class="plain">
+        <li><b>All 20 rules</b>, plus parse errors with line numbers</li>
+        <li><b><span class="mono">--sdp ~/qnx800</span></b> resolves every host file
+        against the SDP target tree the way MKIFS_PATH does</li>
+        <li><b><span class="mono">--host-root</span></b> ELF-checks included binaries:
+        interpreter, machine, QNX sections</li>
+      </ul></div>
+  </div>
 </div></section>
 
 <section id="commands" data-page="docs"><div class="wrap">
-  <div class="page-head"><div class="eyebrow">Reference</div><h2>Commands</h2></div>
-  <p class="lede">Three commands. Parameters shown are the ones that change behaviour.</p>
+  <div class="page-head"><div class="eyebrow">Reference</div><h2>Docs</h2></div>
+  <h3 class="doc-h" style="margin-top:20px">Install</h3>
+  <p class="lede">Python 3.9 or newer, standard library only. No SDP needed to
+  check a buildfile.</p>
+  <pre class="code"><span class="p">$</span> pip install git+https://github.com/dogsme/ifs-doctor
+<span class="p">$</span> ifs-doctor --version
+<span class="c"># or from a clone, no install:</span>
+<span class="p">$</span> git clone https://github.com/dogsme/ifs-doctor
+<span class="p">$</span> cd ifs-doctor &amp;&amp; python3 -m ifs_doctor check examples/broken.build</pre>
+  <h3 class="doc-h">CI usage</h3>
+  <p class="lede">The check exits 1 on any error and 0 otherwise, so it drops
+  into a pipeline as-is. <span class="mono">--json</span> gives machine-readable
+  findings with rule, severity, line and message.</p>
+  <pre class="code"><span class="c"># .github/workflows/ifs.yml (excerpt)</span>
+- uses: actions/checkout@v4
+- uses: actions/setup-python@v5
+  with: { python-version: "3.12" }
+- run: pip install git+https://github.com/dogsme/ifs-doctor
+- run: ifs-doctor check image.build --json</pre>
+  <pre class="code"><span class="p">$</span> ifs-doctor check examples/broken.build --json
+{
+  "file": "examples/broken.build",
+  "errors": 5,
+  "warnings": 7,
+  "findings": [
+    { "rule": "QNX002", "severity": "error", "line": 3,
+      "message": "first bootstrap program is procnto-smp-instr, expected startup-*" }
+  ]
+}</pre>
+  <h3 class="doc-h">Commands</h3>
+  <p class="lede">Four commands. Parameters shown are the ones that change behaviour.</p>
   <table>
     <tr><th>Command</th><th>What it does</th><th>Key parameters</th><th class="num">Exit</th></tr>
     <tr><td class="mono">check &lt;buildfile&gt;</td>
@@ -268,6 +401,11 @@ footer a{color:var(--muted)}
   <h2>Rules</h2>
   <p class="lede">Severity is set by consequence: an error means mkifs fails or
   the image does not boot into a usable system. Click a row for detail.</p>
+  <div class="rule-filter">
+    <input type="search" id="rule-search" placeholder="Filter rules: linker, QNX009, warning"
+      aria-label="Filter rules">
+    <span class="count" id="rule-count">20 rules</span>
+  </div>
   <table id="rules-table">
     <tr><th>Rule</th><th>Severity</th><th>Check</th></tr>
     <tr data-rule="QNX001"><td class="mono">QNX001</td><td><span class="sev error">error</span></td><td>No bootstrap block</td></tr>
@@ -317,12 +455,29 @@ footer a{color:var(--muted)}
 
 <section id="roadmap" data-page="roadmap"><div class="wrap">
   <div class="page-head"><div class="eyebrow">Releases</div><h2>Roadmap</h2></div>
+  <p class="lede">Ordered by what unblocks the next debugging session, not by
+  date. Each item ships when its acceptance line is true, and not before.</p>
   <ul class="plain">
-    <li><span class="mono">0.1</span><b>Now.</b> 20 buildfile rules, ELF inspector, scaffold for x86_64 and aarch64le, browser checker.</li>
-    <li><span class="mono">0.2</span><b>IFS image inspection.</b> Read a built .ifs back: file table, sizes, what mkifs stripped, diff two images.</li>
-    <li><span class="mono">0.3</span><b>slog2 and trace logs.</b> Parse slog2info / traceprinter output into a timeline with thread and priority.</li>
-    <li><span class="mono">0.4</span><b>Editor support.</b> Language server for buildfiles: rule diagnostics inline, attribute completion.</li>
+    <li><span class="mono">0.1</span><b>Preflight checker</b><span class="status shipped">shipped</span><br>
+      20 buildfile rules, ELF inspector, scaffold for x86_64 and aarch64le,
+      browser checker, JSON output for CI. Acceptance met: the scaffold's own
+      buildfile passes its own checker with 0 errors, 0 warnings.</li>
+    <li><span class="mono">0.2</span><b>IFS image inspection</b><span class="status next">next</span><br>
+      Read a built .ifs back: file table, per-file sizes, what mkifs stripped,
+      and a diff between two images. Done when a size regression between two
+      builds is one command, not a hex dump.</li>
+    <li><span class="mono">0.3</span><b>slog2 and trace logs</b><span class="status later">later</span><br>
+      Parse slog2info / traceprinter output into a timeline with thread and
+      priority, so an early driver failure reads in order.</li>
+    <li><span class="mono">0.4</span><b>Editor support</b><span class="status later">later</span><br>
+      Language server for buildfiles: the same 20 rules as inline
+      diagnostics, attribute completion from the known-attribute table.</li>
   </ul>
+  <p class="note">Not planned: a GUI, bundling or replacing any part of the QNX
+  SDP, and checks that need the target running. Those stay with mkifs, QEMU
+  and the board, where they belong. Rule requests and false-positive reports
+  go to <a href="https://github.com/dogsme/ifs-doctor/issues">GitHub issues</a>
+  with the buildfile that triggered them.</p>
 </div></section>
 
 <section id="faq" data-page="faq"><div class="wrap">
@@ -346,12 +501,35 @@ footer a{color:var(--muted)}
     moved out of libc in 8.0 (QNX006/QNX020) and libc is libc.so.5. Those
     findings are correct for 8.0 targets; treat them as migration notes on
     7.1.</p></details>
+  <details><summary>mkifs already errors on a bad buildfile. What does this add?</summary>
+    <p>mkifs catches what it cannot build: a host file it cannot find, a syntax
+    error. It does not catch what builds fine and then does not boot: procnto
+    not last, the linker symlink pointing at libc.so, a script calling a
+    program that is not in the image, a Linux binary with the right machine
+    type. Those are the findings here, and they surface in seconds on the
+    host instead of as a silent serial console.</p></details>
+  <details><summary>Will it false-positive on my working image?</summary>
+    <p>The one expected case is a startup script calling programs provided by
+    a root filesystem rather than the IFS. Declare them with
+    <span class="mono">--allow CMD</span> (repeatable) and QNX009 stays strict
+    for everything else. Anything else that fires on a booting image is a bug:
+    file it with the buildfile.</p></details>
+  <details><summary>Does my buildfile leave the browser or the machine?</summary>
+    <p>No. The browser checker runs in the tab, and the CLI contains no
+    network code at all: no telemetry, no license check, no update ping.
+    Standard library only, so there is nothing to phone home with.</p></details>
+  <details><summary>Is this an official QNX tool? Can I use it commercially?</summary>
+    <p>Not official and not affiliated with QNX or BlackBerry; it encodes
+    QNX 8.0 boot semantics from the documented behaviour of mkifs and the
+    8.0 migration changes. The code is MIT, so commercial use is fine.
+    The QNX SDP itself keeps its own license.</p></details>
   <details><summary>How do I run it in CI?</summary>
     <p><span class="mono">ifs-doctor check image.build --json</span> prints
     machine-readable findings and exits 1 on any error. No network, no
     license check, standard library only.</p></details>
 </div></section>
 
+</main>
 <footer><div class="wrap">
   <span class="logo">ifs<b>-</b>doctor</span>
   <a href="#/app">Checker</a><a href="#/how">How it works</a>
@@ -560,6 +738,33 @@ document.querySelectorAll("#rules-table tr[data-rule]").forEach(tr =>
     d.innerHTML = '<span class="mono">'+tr.dataset.rule+'</span> ' +
       '<span class="sev '+r.sev+'">'+r.sev+'</span> <b>'+r.title+'</b><p>'+r.body+'</p>';
   }));
+const copyBtn = document.getElementById("copy-install");
+if(copyBtn) copyBtn.addEventListener("click", async ()=>{
+  const cmd = document.getElementById("install-cmd").textContent;
+  try{ await navigator.clipboard.writeText(cmd); copyBtn.textContent = "Copied"; }
+  catch(e){ copyBtn.textContent = "Copy failed"; }
+  setTimeout(()=>copyBtn.textContent = "Copy", 1600);
+});
+srcEl.addEventListener("keydown", e=>{
+  if((e.ctrlKey || e.metaKey) && e.key === "Enter") runBtn.click();
+});
+const ruleSearch = document.getElementById("rule-search");
+if(ruleSearch) ruleSearch.addEventListener("input", ()=>{
+  const q = ruleSearch.value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll("#rules-table tr[data-rule]").forEach(tr=>{
+    const hit = !q || tr.textContent.toLowerCase().includes(q);
+    tr.hidden = !hit; if(hit) shown++;
+  });
+  document.getElementById("rule-count").textContent =
+    shown + (shown === 1 ? " rule" : " rules");
+});
+document.querySelectorAll("#rules-table tr[data-rule]").forEach(tr=>{
+  tr.tabIndex = 0;
+  tr.addEventListener("keydown", e=>{
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tr.click(); }
+  });
+});
 srcEl.value = BROKEN; run();
 // Hash router: each section is its own page. Deep links and the back
 // button work; unknown routes fall back to the landing page.
@@ -581,8 +786,12 @@ function route(){
   const page = PAGES[path] || "home";
   document.querySelectorAll("[data-page]").forEach(el =>
     el.hidden = el.dataset.page !== page);
-  document.querySelectorAll("[data-nav]").forEach(a =>
-    a.classList.toggle("active", a.dataset.nav === page));
+  document.querySelectorAll("[data-nav]").forEach(a => {
+    const on = a.dataset.nav === page;
+    a.classList.toggle("active", on);
+    if(on) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
   document.title = TITLES[page];
   window.scrollTo(0, 0);
 }
